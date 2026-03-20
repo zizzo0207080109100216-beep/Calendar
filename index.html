@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>かぞくノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff9f5;
+  --surface:#ffffff;
+  --s2:#fef4ee;
+  --border:#f0e0d4;
+  --ink:#2d1f14;
+  --ink2:#7a5c48;
+  --ink3:#c4a090;
+
+  --son:  #4caf7d; --son-l:#e8f8ef; --son-d:#2e7d52;
+  --dau1: #a855f7; --dau1-l:#f5e8ff; --dau1-d:#7c3aed;
+  --dau2: #f43f8a; --dau2-l:#ffe8f4; --dau2-d:#c2185b;
+  --wife: #ff8c42; --wife-l:#fff3e8; --wife-d:#c85e00;
+
+  --coral:#ff6b6b; --yellow:#ffd166; --mint:#06d6a0; --sky:#118ab2;
+  --r:18px; --r-sm:12px; --r-xs:8px;
+
+  --shadow-sm:0 2px 8px rgba(180,100,60,.10);
+  --shadow:0 4px 20px rgba(180,100,60,.13);
+  --shadow-lg:0 8px 32px rgba(180,100,60,.18);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+
+body{
+  font-family:'Noto Sans JP',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.5;
+}
+
+.app{
+  max-width:430px;
+  margin:0 auto;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  position:relative;
+  overflow:hidden;
+}
+
+/* ══════════════ TOPBAR ══════════════ */
+.topbar{
+  flex-shrink:0;
+  background:linear-gradient(135deg,#ff8c42 0%,#ff6b6b 60%,#f43f8a 100%);
+  padding:env(safe-area-inset-top,0) 0 0;
+  position:relative;
+  overflow:hidden;
+}
+.topbar::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(255,255,255,.12);
+}
+.topbar::after{
+  content:'';position:absolute;bottom:-30px;left:20px;
+  width:100px;height:100px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+}
+.topbar-inner{
+  padding:14px 18px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;z-index:1;
+}
+.topbar-left h1{
+  font-family:'Nunito',sans-serif;
+  font-size:22px;font-weight:900;
+  color:#fff;letter-spacing:-.3px;
+  text-shadow:0 2px 8px rgba(0,0,0,.15);
+}
+.topbar-left .sub{font-size:11px;color:rgba(255,255,255,.8);margin-top:1px;}
+.topbar-badge{
+  background:rgba(255,255,255,.22);
+  border:1.5px solid rgba(255,255,255,.4);
+  border-radius:20px;padding:6px 12px;
+  font-size:11px;font-weight:700;color:#fff;
+  backdrop-filter:blur(4px);
+}
+
+/* ══════════════ PAGES ══════════════ */
+.pages{flex:1;overflow:hidden;position:relative;}
+.page{
+  position:absolute;inset:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:80px;
+  display:none;
+}
+.page.on{display:block;}
+
+/* ══════════════ BOTTOM NAV ══════════════ */
+.bnav{
+  flex-shrink:0;
+  background:var(--surface);
+  border-top:1.5px solid var(--border);
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom,0);
+  box-shadow:0 -4px 20px rgba(180,100,60,.08);
+}
+.nb{
+  flex:1;padding:10px 4px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;cursor:pointer;
+  font-size:10px;font-weight:700;color:var(--ink3);
+  font-family:'Nunito',sans-serif;
+  transition:all .18s;
+  position:relative;
+}
+.nb.on{color:var(--coral);}
+.nb .ni{font-size:20px;transition:transform .18s;}
+.nb.on .ni{transform:scale(1.15);}
+.nb::after{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:0;height:3px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,#ff8c42,#ff6b6b);
+  transition:width .2s;
+}
+.nb.on::after{width:32px;}
+
+/* ══════════════ SCROLL WRAP ══════════════ */
+.scroll{padding:14px;display:flex;flex-direction:column;gap:12px;}
+
+/* ══════════════ HOME: BANNER ══════════════ */
+.home-banner{
+  background:linear-gradient(135deg,#fff9f5 0%,#ffe8d4 100%);
+  border:1.5px solid var(--border);
+  border-radius:var(--r);
+  padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.banner-icon{font-size:32px;}
+.banner-text .date-big{font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;color:var(--ink);}
+.banner-text .date-sub{font-size:11px;color:var(--ink3);margin-top:1px;}
+
+/* ══════════════ HOME: MEMBER CARDS ══════════════ */
+.member-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mc{
+  background:var(--surface);
+  border-radius:var(--r);
+  padding:14px 12px;
+  cursor:pointer;
+  border:2px solid transparent;
+  box-shadow:var(--shadow-sm);
+  transition:all .18s;
+  position:relative;
+  overflow:hidden;
+}
+.mc::before{
+  content:'';position:absolute;bottom:-16px;right:-16px;
+  width:72px;height:72px;border-radius:50%;
+  opacity:.12;transition:opacity .18s;
+}
+.mc:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+.mc:active{transform:scale(.97);}
+
+.mc-son::before{background:var(--son);}
+.mc-dau1::before{background:var(--dau1);}
+.mc-dau2::before{background:var(--dau2);}
+.mc-wife::before{background:var(--wife);}
+
+.mc-son{border-color:var(--son-l);}
+.mc-dau1{border-color:var(--dau1-l);}
+.mc-dau2{border-color:var(--dau2-l);}
+.mc-wife{border-color:var(--wife-l);}
+
+.mc-av{
+  width:44px;height:44px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;
+  margin-bottom:10px;
+}
+.mc-son .mc-av{background:var(--son-l);color:var(--son-d);}
+.mc-dau1 .mc-av{background:var(--dau1-l);color:var(--dau1-d);}
+.mc-dau2 .mc-av{background:var(--dau2-l);color:var(--dau2-d);}
+.mc-wife .mc-av{background:var(--wife-l);color:var(--wife-d);}
+
+.mc-name{font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;color:var(--ink);}
+.mc-sub{font-size:10px;color:var(--ink3);margin-top:1px;}
+.mc-score-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
+.mc-score{
+  font-family:'Nunito',sans-serif;font-size:28px;font-weight:900;line-height:1;
+}
+.mc-score.s1{color:#ff6b6b;} .mc-score.s2{color:#ffa94d;}
+.mc-score.s3{color:#ffd166;} .mc-score.s4{color:#69db7c;}
+.mc-score.s5{color:#4dabf7;} .mc-score.none{color:var(--ink3);}
+
+.mc-badge{
+  font-size:10px;font-weight:700;padding:3px 7px;border-radius:10px;
+  max-width:80px;text-align:center;line-height:1.3;
+}
+.badge-red{background:#ffe0e0;color:#c0392b;}
+.badge-orange{background:#fff0d8;color:#c07020;}
+.badge-blue{background:#e0eeff;color:#1a60a0;}
+.badge-green{background:#e0f5e0;color:#1a7a1a;}
+.badge-pink{background:#ffe8f4;color:#c0185b;}
+.badge-gray{background:var(--s2);color:var(--ink3);}
+
+/* ══════════════ HOME: AI SECTION ══════════════ */
+.ai-section{
+  background:var(--surface);
+  border-radius:var(--r);
+  border:1.5px solid var(--border);
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+}
+.ai-section-head{
+  background:linear-gradient(135deg,#1a1a2e,#16213e);
+  padding:12px 16px;
+  display:flex;align-items:center;gap:8px;
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;color:#fff;
+}
+.ai-sparkle{font-size:16px;animation:spin 4s linear infinite;}
+@keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+.ai-section-body{padding:14px;}
+.ai-input-row{display:flex;gap:8px;align-items:flex-start;}
+.ai-input-row textarea{
+  flex:1;border:1.5px solid var(--border);border-radius:var(--r-sm);
+  padding:10px 12px;font-family:inherit;font-size:13px;
+  background:var(--s2);color:var(--ink);min-height:52px;resize:none;
+}
+.ai-input-row textarea:focus{outline:none;border-color:var(--coral);background:var(--surface);}
+.ai-send-btn{
+  flex-shrink:0;
+  width:48px;height:48px;border-radius:14px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#ff8c42,#ff6b6b);
+  font-size:20px;
+  box-shadow:0 4px 12px rgba(255,107,107,.3);
+  transition:all .15s;
+}
+.ai-send-btn:active{transform:scale(.93);}
+
+.ai-result{
+  margin-top:10px;border-radius:var(--r-sm);
+  background:linear-gradient(135deg,#1a1a2e,#16213e);
+  overflow:hidden;display:none;
+}
+.ai-result-head{
+  padding:8px 12px;
+  font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;
+  color:rgba(255,255,255,.6);letter-spacing:.05em;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.ai-result-body{
+  padding:12px;font-size:12px;line-height:1.85;
+  color:rgba(255,255,255,.88);min-height:44px;
+}
+
+/* ══════════════ CALENDAR ══════════════ */
+.cal-card{
+  background:var(--surface);border-radius:var(--r);
+  border:1.5px solid var(--border);overflow:hidden;
+  box-shadow:var(--shadow-sm);
+}
+.cal-nav-row{
+  padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1.5px solid var(--border);
+}
+.cal-nav-row h2{font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;color:var(--ink);}
+.cal-nav-btn{
+  width:34px;height:34px;border-radius:10px;border:1.5px solid var(--border);
+  background:var(--s2);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.cal-nav-btn:active{background:var(--border);}
+
+.cal-dow-row{display:grid;grid-template-columns:repeat(7,1fr);padding:6px 6px 0;}
+.cal-dow{text-align:center;font-size:10px;font-weight:700;color:var(--ink3);padding:2px 0;}
+.cal-dow:first-child{color:var(--coral);}
+.cal-dow:last-child{color:var(--sky);}
+
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:4px 6px 10px;}
+.cday{
+  border-radius:10px;padding:3px 1px 4px;min-height:54px;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;
+  transition:background .1s;
+}
+.cday:hover,.cday:active{background:var(--s2);}
+.cday.other{opacity:.2;pointer-events:none;}
+.cnum{
+  font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+.cday.today .cnum{
+  background:linear-gradient(135deg,#ff8c42,#ff6b6b);
+  color:#fff;box-shadow:0 2px 8px rgba(255,107,107,.35);
+}
+.cnum.sun{color:var(--coral);}
+.cnum.sat{color:var(--sky);}
+.cdots{display:flex;gap:2px;justify-content:center;margin-top:2px;flex-wrap:wrap;}
+.cdot{width:5px;height:5px;border-radius:50%;}
+.cphase{font-size:8px;margin-top:1px;}
+
+/* ══════════════ MEMBER DETAIL PAGE ══════════════ */
+.mempage-head{
+  padding:12px 16px;
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);
+  border-bottom:1.5px solid var(--border);
+  position:sticky;top:0;z-index:10;
+}
+.back-btn{
+  width:34px;height:34px;border-radius:10px;
+  border:1.5px solid var(--border);background:var(--s2);
+  font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.back-btn:active{background:var(--border);}
+.mempage-head h2{font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;flex:1;}
+.mempage-head .mhav{
+  width:32px;height:32px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;
+}
+
+.mem-scroll{padding:14px;display:flex;flex-direction:column;gap:12px;}
+
+/* ══════════════ TABS ══════════════ */
+.tabs{
+  display:flex;gap:4px;
+  background:var(--s2);border-radius:14px;padding:4px;
+}
+.tab{
+  flex:1;padding:8px 4px;border-radius:11px;border:none;
+  background:none;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;
+  cursor:pointer;color:var(--ink3);transition:all .15s;text-align:center;
+}
+.tab.on{
+  background:var(--surface);color:var(--ink);
+  box-shadow:0 2px 8px rgba(180,100,60,.12);
+}
+
+/* ══════════════ FORM CARDS ══════════════ */
+.fcard{
+  background:var(--surface);border-radius:var(--r);
+  border:1.5px solid var(--border);padding:16px;
+  box-shadow:var(--shadow-sm);
+}
+.fcard-title{
+  font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;
+  color:var(--ink3);letter-spacing:.07em;text-transform:uppercase;
+  margin-bottom:14px;
+}
+
+.fg{margin-bottom:12px;}
+.fg:last-child{margin-bottom:0;}
+.fg label{
+  display:block;font-size:11px;font-weight:700;
+  color:var(--ink2);margin-bottom:5px;
+}
+input[type=number],input[type=text],select,textarea{
+  width:100%;
+  border:1.5px solid var(--border);border-radius:var(--r-sm);
+  padding:10px 12px;font-family:inherit;font-size:13px;
+  background:var(--s2);color:var(--ink);
+  transition:all .15s;
+  -webkit-appearance:none;appearance:none;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--coral);
+  background:var(--surface);
+  box-shadow:0 0 0 3px rgba(255,107,107,.12);
+}
+textarea{resize:none;min-height:56px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+/* ══════════════ MOOD ══════════════ */
+.moodrow{display:flex;gap:4px;}
+.mq{
+  flex:1;padding:10px 0;
+  border:2px solid var(--border);border-radius:12px;
+  background:var(--s2);font-size:11px;font-weight:700;
+  text-align:center;cursor:pointer;font-family:'Nunito',sans-serif;
+  transition:all .12s;color:var(--ink2);line-height:1.25;
+}
+.mq:active{transform:scale(.94);}
+.mq.s1{background:#ffe0e0;border-color:#ff9999;color:#b01a1a;}
+.mq.s2{background:#fff0d8;border-color:#ffb84d;color:#a05000;}
+.mq.s3{background:#fffad0;border-color:#ffd166;color:#806000;}
+.mq.s4{background:#d8f5e8;border-color:#69db7c;color:#1a6a2a;}
+.mq.s5{background:#d8eeff;border-color:#74c0fc;color:#1a4080;}
+
+/* ══════════════ CHIPS ══════════════ */
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{
+  padding:6px 11px;
+  border:1.5px solid var(--border);border-radius:20px;
+  font-size:11px;font-weight:600;cursor:pointer;
+  background:var(--s2);color:var(--ink2);
+  transition:all .12s;user-select:none;
+  font-family:'Nunito',sans-serif;
+}
+.chip:active{transform:scale(.93);}
+.chip.on{
+  background:var(--ink);color:#fff;border-color:var(--ink);
+  box-shadow:0 2px 6px rgba(45,31,20,.2);
+}
+
+/* ══════════════ BUTTONS ══════════════ */
+.btn-pop{
+  width:100%;padding:14px;border-radius:var(--r-sm);border:none;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;
+  cursor:pointer;transition:all .15s;letter-spacing:.02em;
+  background:linear-gradient(135deg,#ff8c42,#ff6b6b);
+  color:#fff;box-shadow:0 4px 16px rgba(255,107,107,.3);
+}
+.btn-pop:active{transform:scale(.97);box-shadow:0 2px 8px rgba(255,107,107,.2);}
+.btn-sm-pop{
+  padding:9px 16px;border-radius:10px;border:none;
+  font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;
+  cursor:pointer;transition:all .12s;
+  background:linear-gradient(135deg,#ff8c42,#ff6b6b);
+  color:#fff;box-shadow:0 3px 10px rgba(255,107,107,.25);
+}
+.btn-sm-pop:active{transform:scale(.95);}
+.btn-outline-sm{
+  padding:9px 16px;border-radius:10px;
+  border:1.5px solid var(--border);background:var(--s2);
+  font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;
+  cursor:pointer;color:var(--ink2);transition:all .12s;
+}
+.btn-outline-sm:active{background:var(--border);}
+
+/* ══════════════ SAVE MESSAGE ══════════════ */
+.saveok{
+  display:block;font-size:11px;font-weight:700;
+  color:var(--mint);margin-top:6px;
+  font-family:'Nunito',sans-serif;
+}
+
+/* ══════════════ ALERT BOXES ══════════════ */
+.abox{
+  border-radius:var(--r-sm);padding:11px 13px;
+  font-size:12px;line-height:1.7;margin-bottom:8px;
+  border-width:1.5px;border-style:solid;font-weight:500;
+}
+.abox:last-child{margin-bottom:0;}
+.abox-red{background:#ffe8e8;border-color:#ffaaaa;color:#8a1a1a;}
+.abox-orange{background:#fff0d8;border-color:#ffcc80;color:#6a3600;}
+.abox-green{background:#e0f8ec;border-color:#80d8a0;color:#1a5a2a;}
+.abox-blue{background:#e0eeff;border-color:#80b0e8;color:#1a3060;}
+.abox-gray{background:var(--s2);border-color:var(--border);color:var(--ink2);}
+
+/* ══════════════ AI IN MEMBER PAGE ══════════════ */
+.ai-card{
+  border-radius:var(--r);overflow:hidden;
+  box-shadow:var(--shadow-sm);
+}
+.ai-card-head{
+  background:linear-gradient(135deg,#1a1a2e,#16213e);
+  padding:10px 14px;
+  font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;
+  color:rgba(255,255,255,.9);
+  display:flex;align-items:center;gap:6px;
+}
+.ai-card-body{
+  background:#1a1a2e;padding:13px;
+  font-size:12px;line-height:1.85;
+  color:rgba(255,255,255,.85);min-height:48px;
+}
+.dots-loading{display:flex;gap:5px;align-items:center;}
+.dl{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4);animation:dlp 1.2s ease-in-out infinite;}
+.dl:nth-child(2){animation-delay:.2s;}
+.dl:nth-child(3){animation-delay:.4s;}
+@keyframes dlp{0%,80%,100%{opacity:.25;transform:scale(.8);}40%{opacity:1;transform:scale(1.1);}}
+
+/* ══════════════ CYCLE CALENDAR ══════════════ */
+.cyc28{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;}
+.cc{
+  aspect-ratio:1;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;
+}
+.cc-p{background:#ffd6e7;color:#880038;}
+.cc-o{background:#ffe8cc;color:#804000;}
+.cc-f{background:#d8f5e4;color:#1a5a2a;}
+.cc-pms{background:#fff0d8;color:#6a3600;}
+.cc-n{background:var(--s2);color:var(--ink3);}
+.cc-today{outline:2.5px solid var(--coral);outline-offset:1px;}
+
+/* ══════════════ HISTORY ══════════════ */
+.hist{list-style:none;display:flex;flex-direction:column;gap:0;}
+.hi{
+  display:flex;gap:10px;padding:10px 0;
+  border-bottom:1px solid var(--border);align-items:flex-start;
+}
+.hi:last-child{border-bottom:none;}
+.hi-d{font-size:10px;font-weight:700;color:var(--ink3);min-width:34px;flex-shrink:0;padding-top:2px;}
+.hi-b{font-size:12px;flex:1;line-height:1.55;color:var(--ink);}
+.hi-s{
+  width:24px;height:24px;border-radius:50%;
+  font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+
+/* ══════════════ STATS ══════════════ */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.stat{
+  background:var(--s2);border-radius:var(--r-sm);
+  padding:12px 8px;text-align:center;
+  border:1.5px solid var(--border);
+}
+.stat-v{font-family:'Nunito',sans-serif;font-size:24px;font-weight:900;line-height:1;}
+.stat-l{font-size:10px;color:var(--ink3);margin-top:3px;font-weight:600;}
+
+/* ══════════════ INFO ROW ══════════════ */
+.inforow{display:flex;gap:8px;flex-wrap:wrap;}
+.infoc{flex:1;min-width:80px;background:var(--s2);border-radius:var(--r-sm);padding:10px 12px;border:1.5px solid var(--border);}
+.infoc-v{font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;}
+.infoc-l{font-size:10px;color:var(--ink3);margin-top:1px;font-weight:600;}
+
+/* ══════════════ WAVE BAR ══════════════ */
+.wave-bar{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:8px;}
+.wbar{flex:1;border-radius:4px 4px 0 0;min-width:6px;transition:height .3s;}
+
+/* ══════════════ DAY OVERLAY ══════════════ */
+.overlay{
+  position:fixed;inset:0;background:rgba(20,10,5,.4);
+  z-index:200;display:none;align-items:flex-end;justify-content:center;
+  backdrop-filter:blur(3px);
+}
+.overlay.show{display:flex;}
+.overlay-sheet{
+  background:var(--surface);
+  border-radius:24px 24px 0 0;
+  width:100%;max-width:430px;
+  max-height:88vh;overflow-y:auto;
+  padding:20px 18px;
+  padding-bottom:calc(20px + env(safe-area-inset-bottom,0));
+  box-shadow:0 -8px 40px rgba(0,0,0,.2);
+}
+.sheet-pill{
+  width:40px;height:5px;border-radius:3px;
+  background:var(--border);margin:0 auto 16px;
+}
+.sheet-title{
+  font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;
+  color:var(--ink);margin-bottom:14px;
+}
+
+/* ══════════════ SETTINGS ══════════════ */
+.set-hero{
+  background:linear-gradient(135deg,#ff8c42,#ff6b6b);
+  border-radius:var(--r);padding:20px;
+  display:flex;align-items:center;gap:14px;
+  box-shadow:var(--shadow);
+}
+.set-hero-icon{font-size:44px;}
+.set-hero h2{
+  font-family:'Nunito',sans-serif;font-size:18px;font-weight:900;color:#fff;
+}
+.set-hero p{font-size:11px;color:rgba(255,255,255,.8);margin-top:2px;}
+
+/* ══════════════ PHASE BANNER ══════════════ */
+.phase-banner{
+  border-radius:var(--r-sm);padding:12px 14px;
+  margin-bottom:0;font-weight:600;font-size:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.phase-banner .ph-icon{font-size:20px;}
+.phase-banner .ph-text{}
+.phase-banner .ph-big{font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;}
+
+/* ══════════════ SON CONTROL TAB ══════════════ */
+.ctrl-item{
+  background:var(--surface);border-radius:var(--r-sm);
+  border:1.5px solid var(--border);padding:14px;margin-bottom:8px;
+  box-shadow:var(--shadow-sm);
+}
+.ctrl-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:8px;
+  font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;
+  background:linear-gradient(135deg,#ff8c42,#ff6b6b);color:#fff;
+  margin-right:6px;flex-shrink:0;vertical-align:middle;
+}
+.ctrl-title{font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;color:var(--ink);display:flex;align-items:center;margin-bottom:7px;}
+.ctrl-body{font-size:12px;color:var(--ink2);line-height:1.75;}
+
+/* ══════════════ MENOCHECK ══════════════ */
+.meno-item{margin-bottom:12px;}
+.meno-label{font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:5px;}
+.meno-opts{display:flex;gap:5px;}
+.meno-opt{
+  flex:1;padding:7px 4px;border:1.5px solid var(--border);border-radius:10px;
+  background:var(--s2);font-size:11px;font-weight:700;text-align:center;
+  cursor:pointer;font-family:'Nunito',sans-serif;color:var(--ink2);transition:all .1s;
+}
+.meno-opt.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.meno-opt:active{transform:scale(.93);}
+
+/* scrollbar */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ TOPBAR ══ -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <h1>🌿 かぞくノート</h1>
+      <div class="sub">家族みんなの健康手帳</div>
+    </div>
+    <div class="topbar-badge" id="topbar-date">読み込み中</div>
+  </div>
+</div>
+
+<!-- ══ PAGES ══ -->
+<div class="pages">
+
+  <!-- HOME -->
+  <div id="pg-home" class="page on">
+    <div class="scroll">
+      <!-- Banner -->
+      <div class="home-banner">
+        <div class="banner-icon" id="home-emoji">🌤️</div>
+        <div class="banner-text">
+          <div class="date-big" id="home-date-big"></div>
+          <div class="date-sub">今日の記録はどうですか？</div>
+        </div>
+      </div>
+
+      <!-- Alerts -->
+      <div id="home-alerts"></div>
+
+      <!-- Member cards -->
+      <div class="member-grid" id="home-mcards"></div>
+
+      <!-- AI section -->
+      <div class="ai-section">
+        <div class="ai-section-head">
+          <span class="ai-sparkle">✦</span>
+          AI に聞く &amp; 献立アドバイス
+        </div>
+        <div class="ai-section-body">
+          <div class="ai-input-row">
+            <textarea id="ai-q" placeholder="例：息子が3日間ずっとしんどそう&#10;例：娘が生理前でイライラ、冷蔵庫に鶏肉とほうれん草がある"></textarea>
+            <button class="ai-send-btn" onclick="askAI()">🚀</button>
+          </div>
+          <div class="ai-result" id="ai-out">
+            <div class="ai-result-head">✦ AI アドバイス</div>
+            <div class="ai-result-body" id="ai-body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div id="pg-cal" class="page">
+    <div class="scroll">
+      <div class="cal-card">
+        <div class="cal-nav-row">
+          <button class="cal-nav-btn" onclick="calNav(-1)">‹</button>
+          <h2 id="cal-title"></h2>
+          <button class="cal-nav-btn" onclick="calNav(1)">›</button>
+        </div>
+        <div class="cal-dow-row">
+          <div class="cal-dow">日</div><div class="cal-dow">月</div><div class="cal-dow">火</div>
+          <div class="cal-dow">水</div><div class="cal-dow">木</div><div class="cal-dow">金</div><div class="cal-dow">土</div>
+        </div>
+        <div class="cal-grid" id="calgrid"></div>
+        <div style="padding:0 10px 10px;display:flex;flex-wrap:wrap;gap:8px;font-size:10px;color:var(--ink3);">
+          <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--son);margin-right:3px;vertical-align:middle;"></span>息子</span>
+          <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dau1);margin-right:3px;vertical-align:middle;"></span>長女</span>
+          <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dau2);margin-right:3px;vertical-align:middle;"></span>次女</span>
+          <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--wife);margin-right:3px;vertical-align:middle;"></span>妻</span>
+          <span>🌸生理　⚡躁傾向　💧低調</span>
+        </div>
+      </div>
+      <div id="cal-detail"></div>
+    </div>
+  </div>
+
+  <!-- MEMBER PAGE (dynamic) -->
+  <div id="pg-mem" class="page">
+    <div class="mempage-head">
+      <button class="back-btn" onclick="goHome()">←</button>
+      <div class="mhav" id="mem-av"></div>
+      <h2 id="mem-title"></h2>
+    </div>
+    <div class="mem-scroll" id="mem-body"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="pg-set" class="page">
+    <div class="scroll">
+      <div class="set-hero">
+        <div class="set-hero-icon">⚙️</div>
+        <div>
+          <h2>設定</h2>
+          <p>名前・メモ・データ管理</p>
+        </div>
+      </div>
+      <div class="fcard">
+        <div class="fcard-title">メンバーの名前</div>
+        <div class="grid2">
+          <div class="fg"><label>息子</label><input type="text" id="s-son"></div>
+          <div class="fg"><label>長女（高校生）</label><input type="text" id="s-dau1"></div>
+          <div class="fg"><label>次女（小5）</label><input type="text" id="s-dau2"></div>
+          <div class="fg"><label>妻</label><input type="text" id="s-wife"></div>
+        </div>
+        <button class="btn-pop" onclick="saveNames()">保存する 💾</button>
+        <span class="saveok" id="s-msg"></span>
+      </div>
+      <div class="fcard">
+        <div class="fcard-title">服薬・通院メモ（息子）</div>
+        <div class="fg"><textarea id="s-son-med" placeholder="薬の名前・用量・通院日など..."></textarea></div>
+        <button class="btn-sm-pop" onclick="saveMedMemo()">保存</button>
+        <span class="saveok" id="s-med-msg"></span>
+      </div>
+      <div class="fcard">
+        <div class="fcard-title">データ管理</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn-outline-sm" onclick="exportData()" style="width:100%;">📤 データをエクスポート（JSON）</button>
+          <button class="btn-outline-sm" style="width:100%;color:var(--coral);border-color:#ffaaaa;" onclick="clearAll()">🗑️ 全データを消去</button>
+          <div style="font-size:11px;color:var(--ink3);line-height:1.65;margin-top:4px;">データはこのブラウザのみに保存されます。外部に送信されません。AIアドバイスはAnthropicのAPIを使用します。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /pages -->
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="nb on" id="nav-home" onclick="navTo('home')"><span class="ni">🏠</span>ホーム</button>
+  <button class="nb" id="nav-cal" onclick="navTo('cal')"><span class="ni">📅</span>カレンダー</button>
+  <button class="nb" id="nav-set" onclick="navTo('set')"><span class="ni">⚙️</span>設定</button>
+</nav>
+
+<!-- DAY OVERLAY -->
+<div id="overlay" class="overlay" onclick="closeOverlay(event)">
+  <div class="overlay-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-pill"></div>
+    <div id="overlay-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// CORE STATE
+// ═══════════════════════════════════════
+const TODAY=new Date();
+const WDAYS=['日','月','火','水','木','金','土'];
+const MONTHS=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch{return d;}};
+const sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const fdk=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const tdayK=fdk(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate());
+
+const moodBg=['','#ffe0e0','#fff0d8','#fffad0','#d8f5e8','#d8eeff'];
+const moodFg=['','#b01a1a','#a05000','#806000','#1a6a2a','#1a4080'];
+
+let records=ld('fnRec3',{});
+let cycles=ld('fnCyc2',{dau1:{lp:null,len:28,plen:5},wife:{lp:null,len:28,plen:5}});
+let names=ld('fnNames2',{son:'息子',dau1:'長女',dau2:'次女',wife:'妻'});
+let medMemo=ld('fnMed','');
+let calY=TODAY.getFullYear(),calM=TODAY.getMonth();
+const _moods={},_meno={};
+
+function saveAll(){sv('fnRec3',records);}
+
+function mcfg(){return{
+  son: {key:'son', cls:'mc-son', av:'兄', avStyle:'background:var(--son-l);color:var(--son-d)', name:names.son,  sub:'気分・睡眠・服薬管理'},
+  dau1:{key:'dau1',cls:'mc-dau1',av:'姉', avStyle:'background:var(--dau1-l);color:var(--dau1-d)',name:names.dau1,sub:'月経・体調管理'},
+  dau2:{key:'dau2',cls:'mc-dau2',av:'妹', avStyle:'background:var(--dau2-l);color:var(--dau2-d)',name:names.dau2,sub:'体調・成長管理'},
+  wife:{key:'wife',cls:'mc-wife',av:'母', avStyle:'background:var(--wife-l);color:var(--wife-d)', name:names.wife,sub:'更年期・体調管理'},
+};}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+(function init(){
+  const d=TODAY;
+  document.getElementById('topbar-date').textContent=`${d.getMonth()+1}/${d.getDate()} ${WDAYS[d.getDay()]}曜`;
+  document.getElementById('home-date-big').textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${WDAYS[d.getDay()]}）`;
+  // Time-based greeting emoji
+  const h=d.getHours();
+  document.getElementById('home-emoji').textContent=h<6?'🌙':h<10?'🌅':h<17?'☀️':h<20?'🌆':'🌙';
+  loadSettingsUI();
+  renderHome();
+  renderCal();
+})();
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function navTo(p){
+  ['home','cal','mem','set'].forEach(id=>{
+    document.getElementById('pg-'+id)?.classList.remove('on');
+    document.getElementById('nav-'+id)?.classList.remove('on');
+  });
+  document.getElementById('pg-'+p)?.classList.add('on');
+  document.getElementById('nav-'+p)?.classList.add('on');
+}
+function goHome(){navTo('home');renderHome();}
+
+// ═══════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════
+function renderHome(){
+  const grid=document.getElementById('home-mcards');
+  grid.innerHTML='';
+  const c=mcfg();
+  ['son','dau1','dau2','wife'].forEach(key=>{
+    const m=c[key];
+    const todayRecs=(records[tdayK]||[]).filter(r=>r.member===key);
+    const latest=todayRecs.length?todayRecs[todayRecs.length-1]:null;
+    const score=latest?.mood||null;
+    const al=getAlert(key);
+    const card=document.createElement('div');
+    card.className=`mc ${m.cls}`;
+    card.onclick=()=>openMember(key);
+    card.innerHTML=`
+      <div class="mc-av" style="${m.avStyle}">${m.av}</div>
+      <div class="mc-name">${m.name}</div>
+      <div class="mc-sub">${m.sub}</div>
+      <div class="mc-score-row">
+        <div class="mc-score ${score?'s'+score:'none'}">${score||'─'}</div>
+        ${al?`<div class="mc-badge ${al.cls}">${al.t}</div>`:''}
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  // Global alerts
+  const ad=document.getElementById('home-alerts');
+  ad.innerHTML='';
+  getSonAlerts().forEach(a=>{
+    ad.innerHTML+=`<div class="abox abox-${a.cls}" style="margin-bottom:6px;">${a.t}</div>`;
+  });
+}
+
+function getAlert(key){
+  const r7=last7(key);
+  const moods=r7.map(x=>x.mood).filter(Boolean);
+  const avg=moods.length?moods.reduce((a,b)=>a+b,0)/moods.length:null;
+  if(key==='son'){
+    if(r7.some(r=>r.syms?.includes('自傷の懸念'))) return{cls:'badge-red',t:'⚠ 要確認'};
+    const nm=r7.filter(r=>r.meds==='forget'||r.meds==='refused').length;
+    if(nm>=2) return{cls:'badge-orange',t:`服薬${nm}日ミス`};
+    if(avg>=4.5) return{cls:'badge-orange',t:'⚡ 気分高め'};
+    if(avg<=2)   return{cls:'badge-orange',t:'💧 低調続く'};
+  }
+  if(key==='dau1'||key==='dau2'){
+    const ph=cyclePhase(key,TODAY);
+    if(ph==='period')  return{cls:'badge-pink',t:'🌸 生理中'};
+    if(ph==='pms')     return{cls:'badge-orange',t:'🌀 PMS期'};
+    if(ph==='ovulate') return{cls:'badge-gray',t:'排卵前後'};
+  }
+  if(key==='wife'){
+    const todayRec=(records[tdayK]||[]).find(r=>r.member==='wife');
+    if(todayRec?.syms?.length>=3) return{cls:'badge-orange',t:'症状複数あり'};
+  }
+  if((records[tdayK]||[]).some(r=>r.member===key)) return{cls:'badge-green',t:'✓ 記録済み'};
+  return null;
+}
+
+function getSonAlerts(){
+  const r7=last7('son'),out=[];
+  if(r7.some(r=>r.syms?.includes('自傷の懸念')))
+    out.push({cls:'red',t:`⚠ <strong>${names.son}：自傷の懸念</strong>の記録があります。主治医に報告してください。`});
+  const nm=r7.filter(r=>r.meds==='forget'||r.meds==='refused').length;
+  if(nm>=3) out.push({cls:'orange',t:`<strong>${names.son}</strong>：服薬できていない日が${nm}日続いています。`});
+  const moods=r7.map(x=>x.mood).filter(Boolean);
+  const avg=moods.length?moods.reduce((a,b)=>a+b,0)/moods.length:null;
+  if(avg>=4.5) out.push({cls:'orange',t:`⚡ <strong>${names.son}</strong>：気分スコアが高め（平均${avg.toFixed(1)}）。<br><small style="opacity:.8">→ しゃべりすぎ・眠れない・大きな計画・異常な元気がないか確認を</small>`});
+  if(avg!==null&&avg<=2) out.push({cls:'orange',t:`💧 <strong>${names.son}</strong>：気分スコアが低い日が続いています（平均${avg.toFixed(1)}）。<br><small style="opacity:.8">→ 無理に登校させなくてOK。エネルギー回復を優先して</small>`});
+  return out;
+}
+
+function last7(key){
+  const out=[];
+  for(let i=0;i<7;i++){
+    const d=new Date(TODAY);d.setDate(d.getDate()-i);
+    (records[fdk(d.getFullYear(),d.getMonth(),d.getDate())]||[])
+      .filter(r=>r.member===key).forEach(r=>out.push(r));
+  }
+  return out;
+}
+
+// ═══════════════════════════════════════
+// CYCLE LOGIC
+// ═══════════════════════════════════════
+function cyclePhase(key,date){
+  const c=cycles[key];if(!c?.lp)return null;
+  const p=c.lp.split('/');if(p.length<2)return null;
+  const lp=new Date(date.getFullYear(),+p[0]-1,+p[1]);
+  const diff=Math.floor((date-lp)/86400000);
+  const cl=c.len,pl=c.plen,cd=((diff%cl)+cl)%cl;
+  if(cd<pl)return'period';
+  if(cd>=cl-14&&cd<cl-11)return'ovulate';
+  if(cd>=cl-14&&cd<cl-8)return'fertile';
+  if(cd>=cl-5)return'pms';
+  return'normal';
+}
+function cycleDay(key,date){
+  const c=cycles[key];if(!c?.lp)return null;
+  const p=c.lp.split('/');if(p.length<2)return null;
+  const lp=new Date(date.getFullYear(),+p[0]-1,+p[1]);
+  const diff=Math.floor((date-lp)/86400000);
+  return((diff%c.len)+c.len)%c.len+1;
+}
+function daysToNext(key,date){
+  const c=cycles[key];if(!c?.lp)return null;
+  const p=c.lp.split('/');if(p.length<2)return null;
+  const lp=new Date(date.getFullYear(),+p[0]-1,+p[1]);
+  const diff=Math.floor((date-lp)/86400000);
+  const next=new Date(lp.getTime()+Math.ceil((diff+1)/c.len)*c.len*86400000);
+  return Math.max(0,Math.floor((next-date)/86400000));
+}
+const phaseJa={period:'生理中',ovulate:'排卵前後',fertile:'排卵期',pms:'PMS期（生理前）',normal:'安定期'};
+const phaseEmoji={period:'🌸',ovulate:'⭕',fertile:'🌿',pms:'🌀',normal:'✨'};
+const phaseColor={period:'abox-blue',ovulate:'abox-gray',fertile:'abox-green',pms:'abox-orange',normal:'abox-green'};
+
+// ═══════════════════════════════════════
+// CALENDAR
+// ═══════════════════════════════════════
+function renderCal(){
+  document.getElementById('cal-title').textContent=`${calY}年 ${MONTHS[calM]}`;
+  const grid=document.getElementById('calgrid');
+  grid.innerHTML='';
+  const first=new Date(calY,calM,1).getDay();
+  const dim=new Date(calY,calM+1,0).getDate();
+  const pdim=new Date(calY,calM,0).getDate();
+  const colorMap={son:'var(--son)',dau1:'var(--dau1)',dau2:'var(--dau2)',wife:'var(--wife)'};
+
+  const addCell=(y,m,d,other)=>{
+    const cell=document.createElement('div');
+    const key=fdk(y,m,d);
+    const dow=new Date(y,m,d).getDay();
+    const isToday=y===TODAY.getFullYear()&&m===TODAY.getMonth()&&d===TODAY.getDate();
+    cell.className='cday'+(other?' other':'')+(isToday?' today':'');
+    const num=document.createElement('div');
+    num.className='cnum'+(dow===0&&!isToday?' sun':dow===6&&!isToday?' sat':'');
+    num.textContent=d;
+    cell.appendChild(num);
+    if(!other){
+      const recs=records[key]||[];
+      if(recs.length){
+        const dots=document.createElement('div');dots.className='cdots';
+        const seen={};
+        recs.forEach(r=>{if(!seen[r.member]){seen[r.member]=1;const dot=document.createElement('span');dot.className='cdot';dot.style.background=colorMap[r.member]||'#888';dots.appendChild(dot);}});
+        cell.appendChild(dots);
+      }
+      const ph=cyclePhase('dau1',new Date(y,m,d));
+      if(ph&&ph!=='normal'){const sp=document.createElement('div');sp.className='cphase';sp.textContent=phaseEmoji[ph]||'';cell.appendChild(sp);}
+      const sonRec=(records[key]||[]).find(r=>r.member==='son');
+      if(sonRec?.mood){
+        const b=document.createElement('div');
+        b.style.cssText=`font-family:'Nunito',sans-serif;font-size:9px;font-weight:900;margin-top:1px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${moodBg[sonRec.mood]};color:${moodFg[sonRec.mood]};`;
+        b.textContent=sonRec.mood;cell.appendChild(b);
+      }
+      cell.onclick=()=>showDayOverlay(y,m,d,key);
+    }
+    grid.appendChild(cell);
+  };
+
+  for(let i=0;i<first;i++) addCell(calY,calM-1,pdim-first+1+i,true);
+  for(let d=1;d<=dim;d++) addCell(calY,calM,d,false);
+  const rem=42-first-dim;
+  for(let d=1;d<=rem;d++) addCell(calY,calM+1,d,true);
+}
+function calNav(dir){calM+=dir;if(calM>11){calM=0;calY++;}if(calM<0){calM=11;calY--;}renderCal();}
+
+// ═══════════════════════════════════════
+// DAY OVERLAY
+// ═══════════════════════════════════════
+function showDayOverlay(y,m,d,key){
+  const recs=records[key]||[];
+  const dow=new Date(y,m,d).getDay();
+  const mnames={son:names.son,dau1:names.dau1,dau2:names.dau2,wife:names.wife};
+  let html=`<div class="sheet-title">${m+1}月${d}日（${WDAYS[dow]}）</div>`;
+  const ph1=cyclePhase('dau1',new Date(y,m,d));
+  const ph2=cyclePhase('dau2',new Date(y,m,d));
+  if(ph1&&ph1!=='normal') html+=`<div class="abox abox-blue" style="margin-bottom:8px;">${phaseEmoji[ph1]} ${names.dau1}：${phaseJa[ph1]}</div>`;
+  if(ph2&&ph2!=='normal') html+=`<div class="abox abox-blue" style="margin-bottom:8px;">${phaseEmoji[ph2]} ${names.dau2}：${phaseJa[ph2]}</div>`;
+  if(!recs.length){
+    html+='<div style="font-size:12px;color:var(--ink3);padding:8px 0;">この日の記録はありません</div>';
+  }else{
+    html+='<ul class="hist">';
+    recs.forEach(r=>{
+      const c={bg:moodBg[r.mood]||'',fg:moodFg[r.mood]||''};
+      const dets=[];
+      if(r.sleep) dets.push(`睡眠${r.sleep}h`);
+      if(r.wake)  dets.push(`起床${r.wake}`);
+      if(r.meds)  dets.push(`服薬:${r.meds}`);
+      if(r.act)   dets.push(`活動:${r.act}`);
+      if(r.period&&r.period!=='none') dets.push(`生理:${r.period}`);
+      if(r.syms?.length) dets.push(`[${r.syms.join('・')}]`);
+      if(r.note)  dets.push(r.note);
+      html+=`<li class="hi"><span class="hi-d">${mnames[r.member]||r.member}</span><span class="hi-b">${dets.join(' ')||'記録あり'}</span>${r.mood?`<span class="hi-s" style="background:${c.bg};color:${c.fg};font-family:'Nunito',sans-serif;">${r.mood}</span>`:''}</li>`;
+    });
+    html+='</ul>';
+  }
+  html+=`<div style="margin-top:14px;"><button class="btn-sm-pop" style="width:100%;" onclick="askDayAI('${key}','${m+1}/${d}')">✦ この日の状況をAIに分析してもらう</button></div>
+  <div id="day-ai-wrap" style="display:none;margin-top:10px;" class="ai-card"><div class="ai-card-head">✦ AIアドバイス</div><div class="ai-card-body" id="day-ai-body"></div></div>`;
+  document.getElementById('overlay-body').innerHTML=html;
+  document.getElementById('overlay').classList.add('show');
+}
+function closeOverlay(e){if(e.target.id==='overlay')document.getElementById('overlay').classList.remove('show');}
+
+async function askDayAI(key,dateStr){
+  const wrap=document.getElementById('day-ai-wrap');
+  const body=document.getElementById('day-ai-body');
+  wrap.style.display='';
+  body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const recs=records[key]||[];
+  const [y,m,d]=key.split('-').map((v,i)=>i===1?+v-1:+v);
+  const ph1=cyclePhase('dau1',new Date(y,m,d));
+  const ph2=cyclePhase('dau2',new Date(y,m,d));
+  const summary=recs.map(r=>{
+    const n={son:names.son,dau1:names.dau1,dau2:names.dau2,wife:names.wife}[r.member]||r.member;
+    return `${n}：気分${r.mood||'─'} 睡眠${r.sleep||'─'}h 服薬${r.meds||'─'} ${r.syms?.join('・')||''} ${r.note||''}`;
+  }).join('\n');
+  const cycInfo=[ph1&&ph1!=='normal'?`${names.dau1}：${phaseJa[ph1]}`:'',ph2&&ph2!=='normal'?`${names.dau2}：${phaseJa[ph2]}`:''].filter(Boolean).join('　');
+  const prompt=`家族の健康をサポートする専門家として、${dateStr}の記録を分析し翌日以降のアドバイスを日本語250字以内で。\n記録：\n${summary||'なし'}\n周期：${cycInfo||'なし'}\n息子の管理ポイント：睡眠安定・躁サイン早期発見・うつ期休養優先・服薬継続\nアドバイス（食事提案含む）：`;
+  await streamAI(prompt,body);
+}
+
+// ═══════════════════════════════════════
+// MEMBER PAGES
+// ═══════════════════════════════════════
+function openMember(key){
+  const c=mcfg()[key];
+  const av=document.getElementById('mem-av');
+  av.style.cssText=c.avStyle+';width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:Nunito,sans-serif;font-size:13px;font-weight:900;';
+  av.textContent=c.av;
+  document.getElementById('mem-title').textContent=c.name;
+  navTo('mem');
+  buildMember(key);
+}
+function buildMember(key){
+  const body=document.getElementById('mem-body');
+  body.innerHTML='';
+  if(key==='son') buildSon(body);
+  else if(key==='dau1') buildDau1(body);
+  else if(key==='dau2') buildDau2(body);
+  else if(key==='wife') buildWife(body);
+}
+
+// ── FORM HELPERS ──
+function mkMoodRow(id,vn){
+  const ls=[['1','最悪'],['2','しんどい'],['3','普通'],['4','良い'],['5','元気！']];
+  return `<div class="moodrow" id="${id}">${ls.map(([n,l],i)=>`<button class="mq" onclick="selMood('${id}','${vn}',${i+1},this)">${n}<br><span style="font-size:9px">${l}</span></button>`).join('')}</div>`;
+}
+function selMood(rowId,vn,val,btn){
+  _moods[vn]=val;
+  document.querySelectorAll(`#${rowId} .mq`).forEach((b,i)=>{b.className='mq'+(i+1===val?` s${val}`:'');});
+}
+function mkChips(id,items){
+  return `<div class="chips" id="${id}">${items.map(it=>`<button class="chip" onclick="togChip(this)">${it}</button>`).join('')}</div>`;
+}
+function togChip(el){el.classList.toggle('on');}
+function getChips(id){return[...document.querySelectorAll(`#${id} .chip.on`)].map(b=>b.textContent);}
+
+function mkTabs(items){
+  return `<div class="tabs">${items.map((x,i)=>`<button class="tab${i===0?' on':''}" onclick="swTab(this,'${x.id}')">${x.label}</button>`).join('')}</div>`;
+}
+function swTab(btn,tid){
+  btn.closest('.tabs').querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  btn.closest('.tabs').parentElement.querySelectorAll(':scope>div[id]').forEach(d=>{d.style.display=d.id===tid?'':'none';});
+}
+function svbtn(fn,mid){return`<button class="btn-pop" onclick="${fn}()">記録する 💾</button><span class="saveok" id="${mid}"></span>`;}
+function showSaved(id){const e=document.getElementById(id);if(e){e.textContent='✓ 保存しました！';setTimeout(()=>{if(e)e.textContent='';},2500);}}
+
+// ═══════════════════════════════════════
+// SON
+// ═══════════════════════════════════════
+function buildSon(body){
+  const med=medMemo?`<div class="abox abox-gray" style="margin-bottom:0;font-size:11px;">📋 ${medMemo}</div>`:'';
+  body.innerHTML=`
+  ${mkTabs([{id:'s-rec',label:'今日の記録'},{id:'s-log',label:'ログ'},{id:'s-ctrl',label:'コントロール'}])}
+  <div id="s-rec">
+    ${med?`<div class="fcard">${med}</div>`:''}
+    <div id="son-alerts2"></div>
+    <div class="fcard">
+      <div class="fcard-title">今日の状態</div>
+      <div class="fg"><label>気分スコア（1〜5）</label>${mkMoodRow('son-mood','son')}</div>
+      <div class="grid2">
+        <div class="fg"><label>睡眠時間 (h)</label><input type="number" id="son-sleep" min="0" max="24" step=".5" placeholder="8"></div>
+        <div class="fg"><label>起床時刻</label><input type="text" id="son-wake" placeholder="7:30"></div>
+      </div>
+      <div class="fg"><label>服薬</label>
+        <select id="son-meds"><option value="">─</option><option value="ok">飲んだ ✓</option><option value="forget">忘れた</option><option value="refused">拒否した</option><option value="partial">一部だけ</option></select>
+      </div>
+      <div class="fg"><label>活動量</label>
+        <select id="son-act"><option value="">─</option><option value="low">少ない（ほぼ横になっている）</option><option value="normal">普通</option><option value="high">活発</option><option value="hyper">異常に活発・多弁（⚡要注意）</option></select>
+      </div>
+      <div class="fg"><label>症状・様子</label>${mkChips('son-syms',['朝起きられない','立ちくらみ','頭痛','倦怠感','食欲なし','過食','イライラ','落ち込み','多弁・多動','登校できず','自傷の懸念'])}</div>
+      <div class="fg"><label>メモ</label><textarea id="son-note" placeholder="今日の様子・会話・気になったことなど..."></textarea></div>
+      ${svbtn('saveSon','son-sv-msg')}
+    </div>
+    <div class="ai-card" id="son-ai" style="display:none;"><div class="ai-card-head">✦ 今日のAIアドバイス</div><div class="ai-card-body" id="son-ai-body"></div></div>
+  </div>
+  <div id="s-log" style="display:none;">
+    <div class="fcard">
+      <div class="fcard-title">記録サマリー</div>
+      <div class="stats" id="son-stats"></div>
+      <div style="margin-top:12px;"><div class="fcard-title">気分の波（直近14日）</div><div class="wave-bar" id="son-wave"></div></div>
+      <ul class="hist" id="son-hist" style="margin-top:12px;"></ul>
+    </div>
+  </div>
+  <div id="s-ctrl" style="display:none;">
+    <div class="ctrl-item"><div class="ctrl-title"><span class="ctrl-num">1</span>睡眠を崩さない（最重要）</div><div class="ctrl-body">毎日同じ時間に寝る・起きる。夜更かしを避ける。<br>睡眠の乱れ＝気分の波の大きなきっかけになります。</div></div>
+    <div class="ctrl-item"><div class="ctrl-title"><span class="ctrl-num">2</span>躁のサインを夫婦で共有</div><div class="ctrl-body">・急にやたら元気&nbsp; ・しゃべりすぎる<br>・イライラしやすい&nbsp; ・無謀なことをやりたがる<br>→ 早めに気づいてブレーキをかける</div></div>
+    <div class="ctrl-item"><div class="ctrl-title"><span class="ctrl-num">3</span>うつの時は休ませる</div><div class="ctrl-body">無理に学校へ行かせない日があってもOK。<br>エネルギー回復を優先。無理すると長引くことがある。</div></div>
+    <div class="ctrl-item"><div class="ctrl-title"><span class="ctrl-num">4</span>通院は安定してても続ける</div><div class="ctrl-body">調子がいい時こそやめたくなるけど、再発予防のために継続が大事。</div></div>
+    <div class="ctrl-item"><div class="ctrl-title"><span class="ctrl-num">5</span>家族の関わり方</div><div class="ctrl-body">良い悪いで評価しない。「状態」として見る。<br>落ち着いている時に一緒に振り返る。</div></div>
+  </div>`;
+  renderSonAlerts2();renderSonLog();
+}
+
+function saveSon(){
+  const rec={member:'son',ts:Date.now(),mood:_moods['son']||null,sleep:document.getElementById('son-sleep').value,wake:document.getElementById('son-wake').value,meds:document.getElementById('son-meds').value,act:document.getElementById('son-act').value,syms:getChips('son-syms'),note:document.getElementById('son-note').value};
+  if(!records[tdayK])records[tdayK]=[];
+  records[tdayK]=records[tdayK].filter(r=>!(r.member==='son'&&Date.now()-r.ts<180000));
+  records[tdayK].push(rec);saveAll();showSaved('son-sv-msg');renderSonAlerts2();renderSonLog();renderHome();
+  autoAdviceSon(rec);
+}
+function renderSonAlerts2(){
+  const el=document.getElementById('son-alerts2');if(!el)return;
+  el.innerHTML=getSonAlerts().map(a=>`<div class="abox abox-${a.cls}" style="margin-bottom:8px;">${a.t}</div>`).join('');
+}
+function renderSonLog(){
+  const all=Object.entries(records).flatMap(([d,rs])=>rs.filter(r=>r.member==='son'&&r.mood).map(r=>({...r,d}))).sort((a,b)=>b.ts-a.ts);
+  const moods=all.map(r=>r.mood);
+  const avg=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):'-';
+  const mOk=all.filter(r=>r.meds==='ok').length;
+  const el=document.getElementById('son-stats');
+  if(el)el.innerHTML=`<div class="stat"><div class="stat-v" style="color:var(--son)">${avg}</div><div class="stat-l">平均気分</div></div><div class="stat"><div class="stat-v">${mOk}</div><div class="stat-l">服薬OK</div></div><div class="stat"><div class="stat-v">${all.length}</div><div class="stat-l">記録数</div></div>`;
+  const wave=document.getElementById('son-wave');
+  if(wave){wave.innerHTML='';for(let i=13;i>=0;i--){const d=new Date(TODAY);d.setDate(d.getDate()-i);const dk2=fdk(d.getFullYear(),d.getMonth(),d.getDate());const r=(records[dk2]||[]).find(r=>r.member==='son');const sc=r?.mood||0;const bar=document.createElement('div');bar.className='wbar';bar.style.cssText=`height:${sc?sc/5*100:5}%;background:${sc?moodBg[sc]:'var(--s2)'};border:1.5px solid ${sc?moodFg[sc]:'var(--border)'};border-radius:4px 4px 0 0;`;bar.title=`${d.getMonth()+1}/${d.getDate()} ${sc||'─'}`;wave.appendChild(bar);}}
+  const hl=document.getElementById('son-hist');
+  if(hl)hl.innerHTML=all.slice(0,15).map(r=>{const c={bg:moodBg[r.mood],fg:moodFg[r.mood]};return`<li class="hi"><span class="hi-d">${r.d.slice(5).replace('-','/')}</span><span class="hi-b">${r.meds?'服薬:'+r.meds+' ':''} 睡眠${r.sleep||'?'}h${r.act?' 活動:'+r.act:''}${r.syms?.length?' ['+r.syms.join('・')+']':''} ${r.note||''}</span><span class="hi-s" style="background:${c.bg};color:${c.fg};font-family:'Nunito',sans-serif;">${r.mood}</span></li>`;}).join('');
+}
+async function autoAdviceSon(rec){
+  const card=document.getElementById('son-ai');const body=document.getElementById('son-ai-body');if(!card||!body)return;
+  card.style.display='';body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const r7=last7('son');const moods=r7.map(x=>x.mood).filter(Boolean);const avg=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):null;
+  const prompt=`家族の健康をサポートする専門家として、親へのアドバイスと今夜・明日の食事提案を日本語250字以内で。\n【${names.son}の状況】起立性調節障害・気分の波あり・服薬管理中（中学生）\n今日：気分${rec.mood||'─'}/5 睡眠${rec.sleep||'─'}h 起床${rec.wake||'─'} 服薬${rec.meds||'─'} 活動${rec.act||'─'}\n症状：${rec.syms?.join('・')||'なし'} メモ：${rec.note||'なし'}\n直近7日平均気分：${avg||'データなし'}\n管理原則：睡眠安定・躁サイン早期発見・うつ期休養優先・通院継続\nアドバイス（状態に合わせた対応 + 体を整える食事提案）：`;
+  await streamAI(prompt,body);
+}
+
+// ═══════════════════════════════════════
+// DAU1
+// ═══════════════════════════════════════
+function buildDau1(body){
+  const cyc=cycles.dau1;
+  body.innerHTML=`
+  ${mkTabs([{id:'d1-rec',label:'今日の記録'},{id:'d1-cycle',label:'周期カレンダー'},{id:'d1-log',label:'ログ'}])}
+  <div id="d1-rec">
+    <div id="d1-phase"></div>
+    <div class="fcard">
+      <div class="fcard-title">今日の記録</div>
+      <div class="fg"><label>体調スコア</label>${mkMoodRow('dau1-mood','dau1')}</div>
+      <div class="fg"><label>症状</label>${mkChips('d1-syms',['生理痛','頭痛','イライラ','お腹の張り','だるさ','経血多め','気分の落ち込み','眠気','腰痛'])}</div>
+      <div class="fg"><label>生理の状況</label>
+        <select id="d1-period"><option value="">─</option><option value="start">🌸 今日から開始</option><option value="ongoing">生理中</option><option value="end">今日終わった</option><option value="none">なし</option></select>
+      </div>
+      <div class="fg"><label>メモ</label><textarea id="d1-note" placeholder="気になること..."></textarea></div>
+      ${svbtn('saveDau1','d1-sv-msg')}
+    </div>
+    <div class="ai-card" id="d1-ai" style="display:none;"><div class="ai-card-head">✦ 今日のAIアドバイス</div><div class="ai-card-body" id="d1-ai-body"></div></div>
+  </div>
+  <div id="d1-cycle" style="display:none;">
+    <div class="fcard">
+      <div class="fcard-title">周期の設定</div>
+      <div class="fg"><label>最終生理開始（月/日）</label><input type="text" id="d1-lp" value="${cyc.lp||''}" placeholder="3/15"></div>
+      <div class="grid2">
+        <div class="fg"><label>周期（日）</label><input type="number" id="d1-cl" value="${cyc.len}" min="21" max="45"></div>
+        <div class="fg"><label>生理日数</label><input type="number" id="d1-pl" value="${cyc.plen}" min="2" max="10"></div>
+      </div>
+      <button class="btn-pop" onclick="saveDau1Cycle()">更新する 🔄</button>
+    </div>
+    <div class="fcard" id="d1-cyc-disp"></div>
+  </div>
+  <div id="d1-log" style="display:none;">
+    <div class="fcard"><ul class="hist" id="d1-hist"></ul></div>
+  </div>`;
+  renderD1Phase();renderD1Cycle();renderD1Log();
+}
+function renderD1Phase(){
+  const el=document.getElementById('d1-phase');if(!el)return;
+  const ph=cyclePhase('dau1',TODAY);const cd=cycleDay('dau1',TODAY);const dtn=daysToNext('dau1',TODAY);
+  if(!ph){el.innerHTML='';return;}
+  const phClr={period:'#e0f0ff',ovulate:'#f5f5f5',fertile:'#e0f8ec',pms:'#fff0d8',normal:'#e0f8ec'};
+  const phBorder={period:'#80b0e0',ovulate:'#ccc',fertile:'#80d0a0',pms:'#ffcc80',normal:'#80d0a0'};
+  el.innerHTML=`<div style="background:${phClr[ph]||'#f5f5f5'};border:1.5px solid ${phBorder[ph]||'#ccc'};border-radius:14px;padding:13px 15px;margin-bottom:0;display:flex;align-items:center;gap:10px;">
+    <div style="font-size:28px;">${phaseEmoji[ph]}</div>
+    <div><div style="font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:var(--ink);">第${cd}日目・${phaseJa[ph]}</div>
+    <div style="font-size:11px;color:var(--ink2);margin-top:2px;">次の生理まで約 <strong>${dtn}日</strong></div></div>
+  </div>`;
+}
+function saveDau1(){
+  const period=document.getElementById('d1-period').value;
+  if(period==='start'){cycles.dau1.lp=`${TODAY.getMonth()+1}/${TODAY.getDate()}`;sv('fnCyc2',cycles);renderD1Phase();renderD1Cycle();}
+  const rec={member:'dau1',ts:Date.now(),mood:_moods['dau1']||null,period,syms:getChips('d1-syms'),note:document.getElementById('d1-note').value};
+  if(!records[tdayK])records[tdayK]=[];records[tdayK].push(rec);saveAll();showSaved('d1-sv-msg');renderD1Log();renderHome();
+  autoAdviceDau1(rec);
+}
+function saveDau1Cycle(){
+  cycles.dau1={lp:document.getElementById('d1-lp').value,len:+document.getElementById('d1-cl').value||28,plen:+document.getElementById('d1-pl').value||5};
+  sv('fnCyc2',cycles);renderD1Phase();renderD1Cycle();
+}
+function renderD1Cycle(){
+  const el=document.getElementById('d1-cyc-disp');if(!el)return;
+  const cyc=cycles.dau1;
+  if(!cyc.lp){el.innerHTML='<div style="padding:14px;font-size:12px;color:var(--ink3);">最終生理開始日を入力してください</div>';return;}
+  const cd=cycleDay('dau1',TODAY);const dtn=daysToNext('dau1',TODAY);
+  let html=`<div style="padding:14px;"><div class="inforow" style="margin-bottom:12px;">
+    <div class="infoc"><div class="infoc-v" style="color:var(--dau1)">${cd||'─'}</div><div class="infoc-l">第○日目</div></div>
+    <div class="infoc"><div class="infoc-v">${dtn!==null?dtn+'日':'─'}</div><div class="infoc-l">次の生理まで</div></div>
+    <div class="infoc"><div class="infoc-v">${cyc.len}日</div><div class="infoc-l">周期</div></div>
+  </div>
+  <div style="font-size:11px;font-weight:700;color:var(--ink3);margin-bottom:6px;">今後28日の予測</div>
+  <div class="cyc28">`;
+  for(let i=0;i<28;i++){
+    const dt=new Date(TODAY.getTime()+i*86400000);
+    const ph=cyclePhase('dau1',dt);
+    const cls=ph==='period'?'cc-p':ph==='ovulate'?'cc-o':ph==='fertile'?'cc-f':ph==='pms'?'cc-pms':'cc-n';
+    html+=`<div class="cc ${cls}${i===0?' cc-today':''}">${dt.getDate()}</div>`;
+  }
+  html+=`</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px;color:var(--ink3);">
+    <span>🌸生理</span><span>⭕排卵前後</span><span>🌿排卵期</span><span>🌀PMS期</span>
+  </div></div>`;
+  el.innerHTML=html;
+}
+function renderD1Log(){
+  const el=document.getElementById('d1-hist');if(!el)return;
+  const all=Object.entries(records).flatMap(([d,rs])=>rs.filter(r=>r.member==='dau1').map(r=>({...r,d}))).sort((a,b)=>b.ts-a.ts);
+  el.innerHTML=all.slice(0,15).map(r=>{const c={bg:moodBg[r.mood]||'',fg:moodFg[r.mood]||''};return`<li class="hi"><span class="hi-d">${r.d.slice(5).replace('-','/')}</span><span class="hi-b">${r.period&&r.period!=='none'?phaseJa[r.period]||r.period+' ':''} ${r.syms?.join('・')||''} ${r.note||''}</span>${r.mood?`<span class="hi-s" style="background:${c.bg};color:${c.fg};font-family:'Nunito',sans-serif;">${r.mood}</span>`:''}</li>`;}).join('');
+}
+async function autoAdviceDau1(rec){
+  const card=document.getElementById('d1-ai');const body=document.getElementById('d1-ai-body');if(!card||!body)return;
+  card.style.display='';body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const ph=cyclePhase('dau1',TODAY);const dtn=daysToNext('dau1',TODAY);
+  const prompt=`家族の健康をサポートする専門家として、親へのアドバイスと今日・明日の食事提案を日本語250字以内で。\n【${names.dau1}の状況】高校生・月経管理\n月経フェーズ：${phaseJa[ph]||'不明'}（次の生理まで約${dtn!==null?dtn+'日':'不明'}）\n今日：体調${rec.mood||'─'}/5 生理:${rec.period||'なし'} 症状：${rec.syms?.join('・')||'なし'}\nアドバイス（フェーズに合わせた食事・鉄分・対処法）：`;
+  await streamAI(prompt,body);
+}
+
+// ═══════════════════════════════════════
+// DAU2
+// ═══════════════════════════════════════
+function buildDau2(body){
+  const cyc=cycles.dau2||{lp:null,len:28,plen:5};
+  body.innerHTML=`
+  ${mkTabs([{id:'d2-rec',label:'今日の記録'},{id:'d2-cycle',label:'周期設定'},{id:'d2-log',label:'ログ'}])}
+  <div id="d2-rec">
+    <div id="d2-phase"></div>
+    <div class="fcard">
+      <div class="fcard-title">今日の記録</div>
+      <div class="fg"><label>体調スコア</label>${mkMoodRow('dau2-mood','dau2')}</div>
+      <div class="fg"><label>様子・症状</label>${mkChips('d2-syms',['頭痛','腹痛','だるさ','食欲なし','元気がない','学校いやそう','おりもの','生理っぽい症状','初経が来た'])}</div>
+      <div class="fg"><label>生理の状況（初経後）</label>
+        <select id="d2-period"><option value="">─</option><option value="start">🌸 今日から開始</option><option value="ongoing">生理中</option><option value="end">終わった</option><option value="none">なし</option></select>
+      </div>
+      <div class="fg"><label>メモ</label><textarea id="d2-note" placeholder="今日の様子..."></textarea></div>
+      ${svbtn('saveDau2','d2-sv-msg')}
+    </div>
+    <div class="ai-card" id="d2-ai" style="display:none;"><div class="ai-card-head">✦ 今日のAIアドバイス</div><div class="ai-card-body" id="d2-ai-body"></div></div>
+  </div>
+  <div id="d2-cycle" style="display:none;">
+    <div class="fcard">
+      <div class="abox abox-blue" style="margin-bottom:12px;">小5は初経前後の可能性があります。生理が始まったら記録してください。</div>
+      <div class="fg"><label>最終生理開始（月/日）</label><input type="text" id="d2-lp" value="${cyc.lp||''}" placeholder="未設定"></div>
+      <div class="grid2">
+        <div class="fg"><label>周期（日）</label><input type="number" id="d2-cl" value="${cyc.len}" min="21" max="60"></div>
+        <div class="fg"><label>生理日数</label><input type="number" id="d2-pl" value="${cyc.plen}" min="2" max="10"></div>
+      </div>
+      <button class="btn-pop" onclick="saveDau2Cycle()">更新する 🔄</button>
+    </div>
+    ${cyc.lp?`<div class="fcard" id="d2-cyc-disp"></div>`:''}
+  </div>
+  <div id="d2-log" style="display:none;">
+    <div class="fcard"><ul class="hist" id="d2-hist"></ul></div>
+  </div>`;
+  renderD2Phase();if(cyc.lp)renderD2Cycle();renderD2Log();
+}
+function renderD2Phase(){
+  const el=document.getElementById('d2-phase');if(!el)return;
+  const cyc=cycles.dau2;if(!cyc?.lp){el.innerHTML='';return;}
+  const ph=cyclePhase('dau2',TODAY);const cd=cycleDay('dau2',TODAY);const dtn=daysToNext('dau2',TODAY);
+  if(!ph){el.innerHTML='';return;}
+  const phClr={period:'#e0f0ff',ovulate:'#f5f5f5',fertile:'#e0f8ec',pms:'#fff0d8',normal:'#e0f8ec'};
+  const phBorder={period:'#80b0e0',ovulate:'#ccc',fertile:'#80d0a0',pms:'#ffcc80',normal:'#80d0a0'};
+  el.innerHTML=`<div style="background:${phClr[ph]||'#f5f5f5'};border:1.5px solid ${phBorder[ph]||'#ccc'};border-radius:14px;padding:13px 15px;margin-bottom:0;display:flex;align-items:center;gap:10px;"><div style="font-size:28px;">${phaseEmoji[ph]}</div><div><div style="font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:var(--ink);">第${cd}日目・${phaseJa[ph]}</div><div style="font-size:11px;color:var(--ink2);margin-top:2px;">次の生理まで約 <strong>${dtn}日</strong></div></div></div>`;
+}
+function saveDau2(){
+  const period=document.getElementById('d2-period').value;
+  if(period==='start'){if(!cycles.dau2)cycles.dau2={len:28,plen:5};cycles.dau2.lp=`${TODAY.getMonth()+1}/${TODAY.getDate()}`;sv('fnCyc2',cycles);renderD2Phase();}
+  const rec={member:'dau2',ts:Date.now(),mood:_moods['dau2']||null,period,syms:getChips('d2-syms'),note:document.getElementById('d2-note').value};
+  if(!records[tdayK])records[tdayK]=[];records[tdayK].push(rec);saveAll();showSaved('d2-sv-msg');renderD2Log();renderHome();
+  autoAdviceDau2(rec);
+}
+function saveDau2Cycle(){
+  if(!cycles.dau2)cycles.dau2={};
+  Object.assign(cycles.dau2,{lp:document.getElementById('d2-lp').value,len:+document.getElementById('d2-cl').value||28,plen:+document.getElementById('d2-pl').value||5});
+  sv('fnCyc2',cycles);renderD2Phase();renderD2Cycle();
+}
+function renderD2Cycle(){
+  const el=document.getElementById('d2-cyc-disp');if(!el)return;
+  const cyc=cycles.dau2;if(!cyc?.lp)return;
+  let html=`<div style="padding:14px;"><div class="cyc28">`;
+  for(let i=0;i<28;i++){const dt=new Date(TODAY.getTime()+i*86400000);const ph=cyclePhase('dau2',dt);const cls=ph==='period'?'cc-p':ph==='ovulate'?'cc-o':ph==='fertile'?'cc-f':ph==='pms'?'cc-pms':'cc-n';html+=`<div class="cc ${cls}${i===0?' cc-today':''}">${dt.getDate()}</div>`;}
+  html+=`</div></div>`;el.innerHTML=html;
+}
+function renderD2Log(){
+  const el=document.getElementById('d2-hist');if(!el)return;
+  const all=Object.entries(records).flatMap(([d,rs])=>rs.filter(r=>r.member==='dau2').map(r=>({...r,d}))).sort((a,b)=>b.ts-a.ts);
+  el.innerHTML=all.slice(0,15).map(r=>{const c={bg:moodBg[r.mood]||'',fg:moodFg[r.mood]||''};return`<li class="hi"><span class="hi-d">${r.d.slice(5).replace('-','/')}</span><span class="hi-b">${r.syms?.join('・')||''} ${r.note||''}</span>${r.mood?`<span class="hi-s" style="background:${c.bg};color:${c.fg};font-family:'Nunito',sans-serif;">${r.mood}</span>`:''}</li>`;}).join('');
+}
+async function autoAdviceDau2(rec){
+  const card=document.getElementById('d2-ai');const body=document.getElementById('d2-ai-body');if(!card||!body)return;
+  card.style.display='';body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const hasCyc=cycles.dau2?.lp;const ph=hasCyc?cyclePhase('dau2',TODAY):null;
+  const prompt=`家族の健康をサポートする専門家として、親へのアドバイスと食事提案を日本語250字以内で。\n【${names.dau2}の状況】小学5年生・成長期・初経前後の可能性\n月経状況：${hasCyc?(ph?phaseJa[ph]:'管理中'):'初経前または未設定'}\n今日：体調${rec.mood||'─'}/5 症状：${rec.syms?.join('・')||'なし'} メモ：${rec.note||'なし'}\nアドバイス（成長期の栄養・鉄分・カルシウム・体の変化への対応含む）：`;
+  await streamAI(prompt,body);
+}
+
+// ═══════════════════════════════════════
+// WIFE
+// ═══════════════════════════════════════
+function buildWife(body){
+  body.innerHTML=`
+  ${mkTabs([{id:'w-rec',label:'今日の記録'},{id:'w-check',label:'更年期チェック'},{id:'w-log',label:'ログ'}])}
+  <div id="w-rec">
+    <div class="fcard">
+      <div class="fcard-title">今日の記録</div>
+      <div class="fg"><label>体調スコア</label>${mkMoodRow('wife-mood','wife')}</div>
+      <div class="fg"><label>症状</label>${mkChips('w-syms',['ほてり・のぼせ','寝汗','不眠','イライラ','強いだるさ','頭痛','関節痛','もの忘れ','気分の落ち込み','動悸'])}</div>
+      <div class="grid2">
+        <div class="fg"><label>生理の状態</label>
+          <select id="w-period"><option value="">─</option><option value="normal">通常</option><option value="irregular">不規則</option><option value="heavy">量多め</option><option value="skipped">来なかった</option><option value="none">閉経後</option></select>
+        </div>
+        <div class="fg"><label>睡眠の質</label>
+          <select id="w-sleep"><option value="">─</option><option value="good">良く眠れた</option><option value="ok">まあまあ</option><option value="bad">眠れなかった</option></select>
+        </div>
+      </div>
+      <div class="fg"><label>メモ</label><textarea id="w-note"></textarea></div>
+      ${svbtn('saveWife','w-sv-msg')}
+    </div>
+    <div class="ai-card" id="w-ai" style="display:none;"><div class="ai-card-head">✦ 今日のAIアドバイス</div><div class="ai-card-body" id="w-ai-body"></div></div>
+  </div>
+  <div id="w-check" style="display:none;">
+    <div class="fcard">
+      <div class="fcard-title">更年期症状スコア（簡易版）</div>
+      <div style="font-size:12px;color:var(--ink2);margin-bottom:12px;">各症状の程度を選んでください</div>
+      <div id="w-meno"></div>
+      <button class="btn-pop" style="margin-top:12px;" onclick="calcMeno()">スコアを計算する 📊</button>
+      <div id="w-meno-res" style="margin-top:12px;"></div>
+    </div>
+  </div>
+  <div id="w-log" style="display:none;">
+    <div class="fcard"><ul class="hist" id="w-hist"></ul></div>
+  </div>`;
+  buildMenoUI();renderWLog();
+}
+function saveWife(){
+  const rec={member:'wife',ts:Date.now(),mood:_moods['wife']||null,syms:getChips('w-syms'),period:document.getElementById('w-period').value,sleep:document.getElementById('w-sleep').value,note:document.getElementById('w-note').value};
+  if(!records[tdayK])records[tdayK]=[];records[tdayK].push(rec);saveAll();showSaved('w-sv-msg');renderWLog();renderHome();
+  autoAdviceWife(rec);
+}
+function renderWLog(){
+  const el=document.getElementById('w-hist');if(!el)return;
+  const all=Object.entries(records).flatMap(([d,rs])=>rs.filter(r=>r.member==='wife').map(r=>({...r,d}))).sort((a,b)=>b.ts-a.ts);
+  el.innerHTML=all.slice(0,15).map(r=>{const c={bg:moodBg[r.mood]||'',fg:moodFg[r.mood]||''};return`<li class="hi"><span class="hi-d">${r.d.slice(5).replace('-','/')}</span><span class="hi-b">${r.period?'生理:'+r.period+' ':''} ${r.syms?.join('・')||''} ${r.sleep?'睡眠:'+r.sleep:''} ${r.note||''}</span>${r.mood?`<span class="hi-s" style="background:${c.bg};color:${c.fg};font-family:'Nunito',sans-serif;">${r.mood}</span>`:''}</li>`;}).join('');
+}
+const menoItems=[{l:'ほてり・のぼせ',s:[0,2,4,6]},{l:'寝汗',s:[0,2,4,6]},{l:'不眠',s:[0,2,4,6]},{l:'気分の落ち込み',s:[0,2,4,6]},{l:'イライラ・不安',s:[0,2,4,6]},{l:'集中力低下',s:[0,1,2,3]},{l:'疲労・だるさ',s:[0,1,2,3]},{l:'関節・筋肉痛',s:[0,1,2,3]},{l:'頭痛・動悸',s:[0,1,2,3]},{l:'膣の乾燥感',s:[0,1,2,3]}];
+function buildMenoUI(){
+  const el=document.getElementById('w-meno');if(!el)return;
+  el.innerHTML=menoItems.map((it,i)=>`<div class="meno-item"><div class="meno-label">${it.l}</div><div class="meno-opts">${['なし','軽度','中等度','重度'].map((t,j)=>`<button class="meno-opt mno-${i}" onclick="selMeno(${i},${j},this)">${t}</button>`).join('')}</div></div>`).join('');
+}
+function selMeno(i,j,btn){_meno[i]=j;document.querySelectorAll(`.mno-${i}`).forEach((b,k)=>b.classList.toggle('on',k===j));}
+function calcMeno(){
+  let tot=0;menoItems.forEach((it,i)=>tot+=it.s[_meno[i]||0]||0);
+  const el=document.getElementById('w-meno-res');if(!el)return;
+  let cls='abox-green',msg='';
+  if(tot<15){cls='abox-green';msg=`スコア${tot}：症状は軽微です。生活習慣を続けてください。`;}
+  else if(tot<25){cls='abox-blue';msg=`スコア${tot}：更年期症状が見られます。大豆食品・運動・睡眠を意識して。婦人科相談も検討を。`;}
+  else if(tot<35){cls='abox-orange';msg=`スコア${tot}：症状が出ています。早めに婦人科・産婦人科を受診してください。`;}
+  else{cls='abox-red';msg=`スコア${tot}：症状が強い状態です。できるだけ早く婦人科を受診してください（HRT等有効な治療あり）。`;}
+  el.innerHTML=`<div class="abox ${cls}">${msg}</div>`;
+  askMenoAI(tot);
+}
+async function askMenoAI(score){
+  const card=document.getElementById('w-ai');const body=document.getElementById('w-ai-body');if(!card||!body)return;
+  card.style.display='';body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const syms=Object.entries(_meno).map(([i,j])=>j>0?`${menoItems[i].l}(${['軽','中','重'][j-1]})`:null).filter(Boolean).join('・')||'なし';
+  const prompt=`家族の健康をサポートする専門家として、夫へのアドバイスと食事提案を日本語250字以内で。\n【${names.wife}の状況】更年期予防期\n更年期症状スコア：${score}点\n症状：${syms}\n夫へのアドバイス（大豆食品・運動・睡眠サポート・具体的な夕食レシピ1品）：`;
+  await streamAI(prompt,body);
+}
+async function autoAdviceWife(rec){
+  const card=document.getElementById('w-ai');const body=document.getElementById('w-ai-body');if(!card||!body)return;
+  card.style.display='';body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const prompt=`家族の健康をサポートする専門家として、夫へのアドバイスと今日の食事提案を日本語250字以内で。\n【${names.wife}の状況】更年期予防期\n今日：体調${rec.mood||'─'}/5 症状：${rec.syms?.join('・')||'なし'} 生理:${rec.period||'なし'} 睡眠:${rec.sleep||'─'} メモ：${rec.note||'なし'}\nアドバイス（症状別の食事・大豆イソフラボン・ストレス管理）：`;
+  await streamAI(prompt,body);
+}
+
+// ═══════════════════════════════════════
+// AI
+// ═══════════════════════════════════════
+async function streamAI(prompt,bodyEl){
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,stream:true,messages:[{role:'user',content:prompt}]})});
+    if(!res.ok){bodyEl.textContent='AIアドバイスを取得できませんでした。';return;}
+    const reader=res.body.getReader();const dec=new TextDecoder();let text='';bodyEl.textContent='';
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      const lines=dec.decode(value).split('\n');
+      for(const line of lines){
+        if(!line.startsWith('data:'))continue;const data=line.slice(5).trim();if(data==='[DONE]')break;
+        try{const j=JSON.parse(data);if(j.type==='content_block_delta'&&j.delta?.text){text+=j.delta.text;bodyEl.textContent=text;}}catch{}
+      }
+    }
+    if(!text)bodyEl.textContent='アドバイスを生成できませんでした。';
+  }catch{bodyEl.textContent='AIに接続できませんでした。';}
+}
+
+async function askAI(){
+  const q=document.getElementById('ai-q').value.trim();
+  if(!q){alert('状況を入力してください');return;}
+  const out=document.getElementById('ai-out');const body=document.getElementById('ai-body');
+  out.style.display='block';body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const r7=last7('son');const sonMoods=r7.map(x=>x.mood).filter(Boolean);const sonAvg=sonMoods.length?(sonMoods.reduce((a,b)=>a+b,0)/sonMoods.length).toFixed(1):null;
+  const d1ph=cyclePhase('dau1',TODAY);const d2ph=cyclePhase('dau2',TODAY);
+  const ctx=`家族の現状：${names.son}（中学生・起立性調節障害・気分の波管理中）直近7日平均気分${sonAvg||'─'}、${names.dau1}（高校生）月経${d1ph?phaseJa[d1ph]:'─'}、${names.dau2}（小5）月経${d2ph?phaseJa[d2ph]:'─'}、${names.wife}（妻）更年期予防中`;
+  const prompt=`家族の健康をサポートする専門家として、具体的かつ温かいアドバイスを日本語300字以内で。\n${ctx}\n質問・状況：${q}\nアドバイス（体調管理 + 可能であれば具体的な食材・レシピも）：`;
+  await streamAI(prompt,body);
+}
+
+// ═══════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════
+function loadSettingsUI(){
+  document.getElementById('s-son').value=names.son;
+  document.getElementById('s-dau1').value=names.dau1;
+  document.getElementById('s-dau2').value=names.dau2;
+  document.getElementById('s-wife').value=names.wife;
+  document.getElementById('s-son-med').value=medMemo;
+}
+function saveNames(){
+  names={son:document.getElementById('s-son').value||'息子',dau1:document.getElementById('s-dau1').value||'長女',dau2:document.getElementById('s-dau2').value||'次女',wife:document.getElementById('s-wife').value||'妻'};
+  sv('fnNames2',names);const el=document.getElementById('s-msg');el.textContent='✓ 保存しました！';setTimeout(()=>{el.textContent='';},2000);renderHome();
+}
+function saveMedMemo(){
+  medMemo=document.getElementById('s-son-med').value;sv('fnMed',medMemo);
+  const el=document.getElementById('s-med-msg');el.textContent='✓ 保存しました！';setTimeout(()=>{el.textContent='';},2000);
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify({records,cycles,names,medMemo},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`family-note-${tdayK}.json`;a.click();
+}
+function clearAll(){
+  if(!confirm('全データを消去します。よろしいですか？'))return;
+  localStorage.clear();location.reload();
+}
+</script>
+</body>
+</html>
